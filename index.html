@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIYR</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#1c2b3a;
+    --paper:#f5f1e8;
+    --paper-2:#ece5d4;
+    --brass:#a8783a;
+    --brass-dim:#c6a06a;
+    --line:#d8cfba;
+    --ok:#4a6d5c;
+    --err:#9c4b3f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  .phone{
+    width:360px;
+    background:var(--paper);
+    border-radius:32px;
+    padding:12px;
+    border:1px solid var(--line);
+    height:fit-content;
+  }
+  .screen-frame{
+    background:var(--paper);
+    border-radius:22px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    min-height:640px;
+    display:flex;
+    flex-direction:column;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .topbar button{
+    border:none;
+    background:none;
+    font-size:20px;
+    width:28px;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .topbar button:disabled{ opacity:0; cursor:default; }
+  .title{
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    font-weight:600;
+  }
+  .content{
+    flex:1;
+    padding:18px;
+    overflow-y:auto;
+  }
+  .settings-bar{
+    padding:8px 16px 14px;
+    border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .settings-bar input{
+    flex:1;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    padding:5px 7px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:#fffdf8;
+  }
+  .dot{ width:6px; height:6px; border-radius:50%; flex:none; }
+  .dot.ok{ background:var(--ok); }
+  .dot.err{ background:var(--err); }
+  .dot.unknown{ background:var(--line); }
+
+  .dropzone{
+    border:1.5px dashed var(--brass-dim);
+    border-radius:14px;
+    padding:36px 16px;
+    text-align:center;
+    cursor:pointer;
+  }
+  .dropzone:hover{ background:#faf6ec; }
+  .dropzone input{ display:none; }
+  .dropzone p{ font-size:13px; opacity:0.65; margin:8px 0 0; }
+  img.preview{
+    width:100%;
+    border-radius:10px;
+    margin-top:14px;
+    border:1px solid var(--line);
+  }
+
+  button.primary{
+    width:100%;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    height:42px;
+    border-radius:8px;
+    font-size:13.5px;
+    font-weight:500;
+    cursor:pointer;
+    margin-top:16px;
+  }
+  button.primary:hover{ background:var(--brass); }
+  button.primary:disabled{ opacity:0.4; cursor:not-allowed; }
+  button.secondary{
+    width:100%;
+    background:none;
+    border:1px solid var(--line);
+    height:38px;
+    border-radius:8px;
+    font-size:12.5px;
+    cursor:pointer;
+    margin-top:8px;
+  }
+
+  .status-line{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    margin-top:14px;
+    color:var(--ink);
+    opacity:0.75;
+  }
+  .spin{
+    width:10px; height:10px; border-radius:50%;
+    border:2px solid var(--line); border-top-color:var(--brass);
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .error-box{
+    margin-top:12px;
+    background:#fbeceA;
+    border:1px solid var(--err);
+    color:var(--err);
+    padding:10px 12px;
+    border-radius:6px;
+    font-size:12px;
+  }
+
+  .grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .variant-card{
+    border-radius:10px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    cursor:pointer;
+    text-align:left;
+    background:none;
+    padding:0;
+  }
+  .variant-card img{ width:100%; display:block; aspect-ratio:1/1; object-fit:cover; }
+  .variant-card .label{
+    padding:6px 8px;
+    font-size:11.5px;
+    font-weight:500;
+  }
+  .variant-card.selected{ outline:2px solid var(--brass); }
+
+  .chat-photo{
+    width:100%;
+    border-radius:10px;
+    border:1px solid var(--line);
+    margin-bottom:12px;
+  }
+  .log{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .msg{ padding:8px 12px; border-radius:8px; font-size:12.5px; max-width:85%; }
+  .msg.user{ align-self:flex-end; background:var(--ink); color:var(--paper); }
+  .msg.system{ align-self:flex-start; opacity:0.55; font-family:'JetBrains Mono',monospace; font-size:11px; }
+  .composer{ display:flex; gap:6px; }
+  .composer input{
+    flex:1; padding:9px 11px; border:1px solid var(--line); border-radius:6px;
+    font-family:'Inter'; font-size:13px; background:#fffdf8;
+  }
+  .composer button{
+    width:38px; border:1px solid var(--line); border-radius:6px; background:var(--ink); color:var(--paper); cursor:pointer;
+  }
+
+  .analysis-row{
+    display:flex; justify-content:space-between; gap:10px; padding:6px 0;
+    border-bottom:1px solid var(--line); font-size:12.5px;
+  }
+  .analysis-row .k{ opacity:0.5; font-family:'JetBrains Mono',monospace; font-size:10.5px; text-transform:uppercase; flex:none; width:90px; }
+  .analysis-row .v{ text-align:right; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="screen-frame">
+    <div class="topbar">
+      <button id="backBtn" onclick="go(-1)">‹</button>
+      <span class="title" id="screenTitle">Upload a room</span>
+      <span style="width:28px;"></span>
+    </div>
+
+    <div class="content">
+
+      <!-- STEP 0: upload -->
+      <div class="screen" data-step="0">
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*">
+          <div style="font-size:24px;">📷</div>
+          <p id="dzText">Click to upload a room photo</p>
+        </label>
+        <img class="preview" id="preview" style="display:none;">
+        <button class="secondary" id="changePhotoBtn" onclick="triggerReupload()" style="display:none;">Wrong photo? Choose a different one</button>
+        <div class="status-line" id="analyzeStatus" style="display:none;">
+          <span class="spin" id="analyzeSpin"></span>
+          <span id="analyzeStatusText">Analyzing room…</span>
+        </div>
+        <div id="analyzeError"></div>
+        <div id="analysisSummary"></div>
+        <button class="primary" id="toStyleBtn" onclick="go(1)" disabled>Continue</button>
+      </div>
+
+      <!-- STEP 1: what do you want changed -->
+      <div class="screen" data-step="1" style="display:none;">
+        <img class="chat-photo" id="changeRequestPhoto">
+        <p style="font-size:12.5px; opacity:0.7; margin:0 0 6px;">What would you like changed?</p>
+        <p style="font-size:11px; opacity:0.5; margin:0 0 12px;">e.g. "add a fireplace and switch to hardwood floors" — leave blank for a general style redesign.</p>
+        <textarea id="changeRequestInput" rows="4" placeholder="Describe the changes you want…" style="width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-family:'Inter'; font-size:13px; background:#fffdf8; resize:vertical;"></textarea>
+        <button class="primary" onclick="submitChangeRequest()">Continue</button>
+        <div class="status-line" id="changeRequestStatus" style="display:none;"><span class="spin"></span><span>Parsing request…</span></div>
+      </div>
+
+      <!-- STEP 2: generate variants -->
+      <div class="screen" data-step="2" style="display:none;">
+        <p style="font-size:12.5px; opacity:0.7; margin:0 0 12px;">Generate 4 style redesigns of your room.</p>
+        <button class="primary" id="generateBtn" onclick="generateVariants()">Generate redesigns</button>
+        <div class="status-line" id="genStatus" style="display:none;">
+          <span class="spin"></span>
+          <span id="genStatusText">Generating 4 variants… this can take a minute</span>
+        </div>
+        <div id="genError"></div>
+        <div class="grid-2" id="variantGrid" style="margin-top:14px;"></div>
+        <button class="primary" id="toEditBtn" onclick="go(1)" style="display:none;">Refine this one</button>
+        <button class="secondary" id="adjustBtn" onclick="goAdjust()" style="display:none;">Not quite — adjust request</button>
+      </div>
+
+      <!-- STEP 3: chat edit -->
+      <div class="screen" data-step="3" style="display:none;">
+        <img class="chat-photo" id="chatPhoto">
+        <div class="log" id="chatLog"></div>
+        <div class="composer">
+          <input type="text" id="editInput" placeholder="Make cabinets walnut">
+          <button onclick="sendEdit()">→</button>
+        </div>
+        <button class="secondary" onclick="go(1)">See cost estimate</button>
+      </div>
+
+      <!-- STEP 4: cost estimate -->
+      <div class="screen" data-step="4" style="display:none;">
+        <button class="primary" id="estimateBtn" onclick="estimateCost()">Estimate cost</button>
+        <div class="status-line" id="costStatus" style="display:none;">
+          <span class="spin"></span>
+          <span>Estimating…</span>
+        </div>
+        <div id="costError"></div>
+        <div id="costItems"></div>
+        <div id="costTotal" style="display:none; display:flex; justify-content:space-between; border-top:1px solid var(--line); margin-top:10px; padding-top:10px; font-weight:500; font-size:14px;"></div>
+        <div id="costNotes" style="margin-top:10px; font-size:11px; opacity:0.5;"></div>
+        <button class="secondary" id="saveBtn" onclick="saveEstimate()" style="display:none;">💾 Save photo + estimate</button>
+        <div id="saveStatus" style="font-size:11px; opacity:0.5; margin-top:6px; text-align:center;"></div>
+      </div>
+
+    </div>
+
+    <div class="settings-bar">
+      <span class="dot unknown" id="healthDot"></span>
+      <input id="backendUrl" value="https://diyr-backend.onrender.com" spellcheck="false" style="flex:1;">
+      <button onclick="checkHealth()" style="border:none;background:none;cursor:pointer;font-size:11px;">check</button>
+    </div>
+    <div class="settings-bar" style="border-top:none; padding-top:0;">
+      <span style="width:6px;"></span>
+      <input id="apiKeyInput" type="password" placeholder="X-API-Key" spellcheck="false" style="flex:1;">
+      <span style="width:32px;"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+let cur = 0;
+let photoFile = null;
+let roomContext = null;
+let selectedVariantImg = null;
+let conversation = [];
+
+const el = id => document.getElementById(id);
+const backendUrl = () => el('backendUrl').value.replace(/\/$/, '');
+const authHeaders = () => ({ 'X-API-Key': el('apiKeyInput').value });
+
+async function checkHealth(){
+  const dot = el('healthDot');
+  dot.className = 'dot unknown';
+  try{
+    const r = await fetch(backendUrl() + '/health');
+    if(!r.ok) throw new Error();
+    dot.className = 'dot ok';
+  }catch(e){
+    dot.className = 'dot err';
+  }
+}
+checkHealth();
+
+const titles = ['Upload a room', 'What to change', 'Your redesigns', 'Refine with prompts', 'Cost estimate'];
+function go(dir){
+  cur = Math.max(0, Math.min(4, cur + dir));
+  document.querySelectorAll('.screen').forEach(s => s.style.display = (+s.dataset.step === cur) ? 'block' : 'none');
+  el('screenTitle').textContent = titles[cur];
+  el('backBtn').disabled = cur === 0;
+}
+
+function triggerReupload(){
+  el('fileInput').click();
+}
+
+el('fileInput').addEventListener('change', handleFile);
+
+async function handleFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  photoFile = file;
+
+  // A new photo invalidates everything downstream — old room context,
+  // requested changes, generated variants, and chat history all applied
+  // to the previous photo and no longer make sense.
+  roomContext = null;
+  requestedChanges = '';
+  initialChangeParsed = null;
+  selectedVariantImg = null;
+  conversation = [];
+  window._variants = null;
+  el('changeRequestInput').value = '';
+  el('variantGrid').innerHTML = '';
+  el('toEditBtn').style.display = 'none';
+  el('adjustBtn').style.display = 'none';
+  el('chatLog').innerHTML = '';
+  el('costItems').innerHTML = '';
+  el('costTotal').style.display = 'none';
+  costItems = [];
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    el('preview').src = reader.result;
+    el('preview').style.display = 'block';
+    el('changeRequestPhoto').src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  el('dzText').textContent = file.name;
+  el('changePhotoBtn').style.display = 'block';
+
+  el('analyzeStatus').style.display = 'flex';
+  el('analyzeError').innerHTML = '';
+  el('analysisSummary').innerHTML = '';
+  el('toStyleBtn').disabled = true;
+
+  try{
+    const form = new FormData();
+    form.append('photo', file);
+    const r = await fetch(backendUrl() + '/api/analyze-room', { method: 'POST', headers: authHeaders(), body: form });
+    if(!r.ok){
+      const body = await r.text();
+      throw new Error('Server error ' + r.status + ': ' + body.slice(0, 200));
+    }
+    roomContext = await r.json();
+    renderAnalysis(roomContext);
+    el('toStyleBtn').disabled = false;
+  }catch(err){
+    el('analyzeError').innerHTML = `<div class="error-box">Couldn't analyze the room: ${escapeHtml(err.message)}. Check the backend is running and the URL below is correct.</div>`;
+  }finally{
+    el('analyzeStatus').style.display = 'none';
+  }
+}
+
+function renderAnalysis(a){
+  const rows = [
+    ['Room', a.room_type],
+    ['Style now', a.detected_style],
+    ['Furniture', (a.key_furniture || []).join(', ')],
+  ];
+  el('analysisSummary').innerHTML = rows.map(([k,v]) =>
+    `<div class="analysis-row"><span class="k">${k}</span><span class="v">${escapeHtml(v || '—')}</span></div>`
+  ).join('');
+}
+
+let requestedChanges = '';
+let initialChangeParsed = null;
+
+async function submitChangeRequest(){
+  requestedChanges = el('changeRequestInput').value.trim();
+
+  if(!requestedChanges){
+    initialChangeParsed = null;
+    go(1);
+    return;
+  }
+
+  // Parse it into a structured intent, so it's available for the cost estimate
+  // later. Overwrite (not append) each time — this represents THE initial
+  // request, and the user may adjust and re-submit it multiple times before
+  // settling on one.
+  el('changeRequestStatus').style.display = 'flex';
+  try{
+    const r = await fetch(backendUrl() + '/api/parse-edit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ instruction: requestedChanges, room_context: roomContext, conversation: [] })
+    });
+    if(r.ok){
+      initialChangeParsed = await r.json();
+    }
+    // If parsing fails, we still proceed — the raw text still gets used
+    // directly in the generation prompt below.
+  }catch(e){
+    // non-fatal — continue with the raw request text
+  }finally{
+    el('changeRequestStatus').style.display = 'none';
+    go(1);
+  }
+}
+
+function goAdjust(){
+  // Send the user back to the request screen, with their current variants
+  // and selection cleared since a new request means a fresh generation.
+  el('variantGrid').innerHTML = '';
+  el('toEditBtn').style.display = 'none';
+  el('adjustBtn').style.display = 'none';
+  selectedVariantImg = null;
+  cur = 1;
+  document.querySelectorAll('.screen').forEach(s => s.style.display = (+s.dataset.step === cur) ? 'block' : 'none');
+  el('screenTitle').textContent = titles[cur];
+  el('backBtn').disabled = false;
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
+
+async function generateVariants(){
+  el('genStatus').style.display = 'flex';
+  el('genError').innerHTML = '';
+  el('generateBtn').disabled = true;
+  el('variantGrid').innerHTML = '';
+  el('toEditBtn').style.display = 'none';
+  el('adjustBtn').style.display = 'none';
+  selectedVariantImg = null;
+
+  try{
+    const form = new FormData();
+    form.append('photo', photoFile);
+    form.append('room_context', JSON.stringify(roomContext));
+    form.append('requested_changes', requestedChanges || '');
+    const r = await fetch(backendUrl() + '/api/generate-variants', { method: 'POST', headers: authHeaders(), body: form });
+    if(!r.ok){
+      const body = await r.text();
+      throw new Error('Server error ' + r.status + ': ' + body.slice(0, 300));
+    }
+    const data = await r.json();
+    el('variantGrid').innerHTML = data.variants.map((v, i) =>
+      `<button class="variant-card" data-idx="${i}" onclick="selectVariant(${i})">
+        <img src="data:image/jpeg;base64,${v.image_base64}">
+        <div class="label">${escapeHtml(v.style)}</div>
+      </button>`
+    ).join('');
+    window._variants = data.variants;
+    el('adjustBtn').style.display = 'block';
+  }catch(err){
+    el('genError').innerHTML = `<div class="error-box">Generation failed: ${escapeHtml(err.message)}</div>`;
+  }finally{
+    el('genStatus').style.display = 'none';
+    el('generateBtn').disabled = false;
+  }
+}
+
+function selectVariant(i){
+  document.querySelectorAll('.variant-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`.variant-card[data-idx="${i}"]`).classList.add('selected');
+  selectedVariantImg = window._variants[i].image_base64;
+  el('toEditBtn').style.display = 'block';
+  el('chatPhoto').src = 'data:image/jpeg;base64,' + selectedVariantImg;
+}
+
+function addBubble(text, cls){
+  const b = document.createElement('div');
+  b.className = 'msg ' + cls;
+  b.textContent = text;
+  el('chatLog').appendChild(b);
+  el('chatLog').scrollTop = el('chatLog').scrollHeight;
+}
+
+async function sendEdit(){
+  const input = el('editInput');
+  const instruction = input.value.trim();
+  if(!instruction) return;
+  input.value = '';
+  addBubble(instruction, 'user');
+  addBubble('Parsing…', 'system');
+
+  try{
+    // 1. parse the instruction into a structured edit + image prompt
+    const parseResp = await fetch(backendUrl() + '/api/parse-edit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ instruction, room_context: roomContext, conversation })
+    });
+    if(!parseResp.ok) throw new Error('parse-edit failed: ' + (await parseResp.text()).slice(0,200));
+    const parsed = await parseResp.json();
+    conversation.push({ instruction, parsed });
+
+    el('chatLog').lastChild.textContent = 'Applying: ' + parsed.image_api_prompt;
+
+    // 2. apply the edit to the currently selected image
+    const bytes = base64ToBlob(selectedVariantImg, 'image/jpeg');
+    const form = new FormData();
+    form.append('photo', bytes, 'current.jpg');
+    form.append('image_api_prompt', parsed.image_api_prompt);
+    const editResp = await fetch(backendUrl() + '/api/apply-edit', { method: 'POST', headers: authHeaders(), body: form });
+    if(!editResp.ok) throw new Error('apply-edit failed: ' + (await editResp.text()).slice(0,200));
+    const editData = await editResp.json();
+
+    selectedVariantImg = editData.image_base64;
+    el('chatPhoto').src = 'data:image/jpeg;base64,' + selectedVariantImg;
+    el('chatLog').lastChild.textContent = 'Updated the room.';
+  }catch(err){
+    el('chatLog').lastChild.textContent = 'Failed: ' + err.message;
+  }
+}
+
+function base64ToBlob(b64, mime){
+  const bytes = atob(b64);
+  const arr = new Uint8Array(bytes.length);
+  for(let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+let costItems = [];
+let costNotesText = '';
+
+async function estimateCost(){
+  el('costStatus').style.display = 'flex';
+  el('costError').innerHTML = '';
+  el('costItems').innerHTML = '';
+  el('costTotal').style.display = 'none';
+  el('costNotes').textContent = '';
+  el('estimateBtn').disabled = true;
+
+  try{
+    const fullConversation = initialChangeParsed
+      ? [{ instruction: requestedChanges, parsed: initialChangeParsed }, ...conversation]
+      : conversation;
+
+    const r = await fetch(backendUrl() + '/api/estimate-cost', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ room_context: roomContext, conversation: fullConversation })
+    });
+    if(!r.ok) throw new Error('Server error ' + r.status + ': ' + (await r.text()).slice(0, 200));
+    const data = await r.json();
+
+    costItems = (data.items || []).map((item, i) => ({ ...item, id: i, removed: false }));
+    costNotesText = data.notes || '';
+    renderCostItems();
+    el('costNotes').textContent = costNotesText;
+    el('saveBtn').style.display = 'block';
+  }catch(err){
+    el('costError').innerHTML = `<div class="error-box">Couldn't estimate cost: ${escapeHtml(err.message)}</div>`;
+  }finally{
+    el('costStatus').style.display = 'none';
+    el('estimateBtn').disabled = false;
+  }
+}
+
+function renderCostItems(){
+  if(costItems.length === 0){
+    el('costItems').innerHTML = `<div style="font-size:12px; opacity:0.55; padding:8px 0;">No priced items yet — make some edits first, then come back here.</div>`;
+    el('costTotal').style.display = 'none';
+    return;
+  }
+
+  el('costItems').innerHTML = costItems.map(item => `
+    <div class="analysis-row" style="${item.removed ? 'opacity:0.4;' : ''}">
+      <span class="k" style="width:auto; ${item.removed ? 'text-decoration:line-through;' : ''}">${escapeHtml(item.name)}</span>
+      <span class="v" style="display:flex; align-items:center; gap:8px; justify-content:flex-end;">
+        <span style="${item.removed ? 'text-decoration:line-through;' : ''}">$${Number(item.estimated_cost_usd).toLocaleString()}</span>
+        <button onclick="toggleCostItem(${item.id})" title="${item.removed ? 'Add back' : 'Remove'}" style="border:none; background:none; cursor:pointer; font-size:13px; opacity:0.6;">${item.removed ? '↺' : '✕'}</button>
+      </span>
+    </div>
+  `).join('');
+
+  const total = costItems.filter(i => !i.removed).reduce((sum, i) => sum + Number(i.estimated_cost_usd), 0);
+  el('costTotal').style.display = 'flex';
+  el('costTotal').innerHTML = `<span>Total</span><span>$${total.toLocaleString()}</span>`;
+}
+
+function toggleCostItem(id){
+  const item = costItems.find(i => i.id === id);
+  if(item) item.removed = !item.removed;
+  renderCostItems();
+}
+
+async function saveEstimate(){
+  el('saveStatus').textContent = 'Preparing image…';
+
+  try{
+    const img = new Image();
+    const loaded = new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+    img.src = 'data:image/jpeg;base64,' + selectedVariantImg;
+    await loaded;
+
+    const width = 720;
+    const photoHeight = Math.round((img.naturalHeight / img.naturalWidth) * width);
+    const activeItems = costItems.filter(i => !i.removed);
+    const rowHeight = 34;
+    const headerHeight = 56;
+    const notesHeight = costNotesText ? 60 : 0;
+    const panelHeight = headerHeight + (activeItems.length * rowHeight) + 56 + notesHeight + 24;
+    const totalHeight = photoHeight + panelHeight;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = totalHeight;
+    const ctx = canvas.getContext('2d');
+
+    // photo
+    ctx.drawImage(img, 0, 0, width, photoHeight);
+
+    // panel background
+    ctx.fillStyle = '#f5f1e8';
+    ctx.fillRect(0, photoHeight, width, panelHeight);
+
+    let y = photoHeight + 34;
+    ctx.fillStyle = '#1c2b3a';
+    ctx.font = '600 18px Georgia, serif';
+    ctx.fillText('DIYR — Cost Estimate', 24, y);
+    y += 14;
+    ctx.strokeStyle = '#d8cfba';
+    ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(width - 24, y); ctx.stroke();
+    y += 30;
+
+    ctx.font = '13px Arial, sans-serif';
+    if(activeItems.length === 0){
+      ctx.fillStyle = '#1c2b3a99';
+      ctx.fillText('No priced items.', 24, y);
+      y += rowHeight;
+    } else {
+      activeItems.forEach(item => {
+        ctx.fillStyle = '#1c2b3a';
+        ctx.fillText(item.name, 24, y);
+        const priceText = '$' + Number(item.estimated_cost_usd).toLocaleString();
+        const priceWidth = ctx.measureText(priceText).width;
+        ctx.fillText(priceText, width - 24 - priceWidth, y);
+        y += rowHeight;
+      });
+    }
+
+    ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(width - 24, y); ctx.stroke();
+    y += 30;
+    const total = activeItems.reduce((sum, i) => sum + Number(i.estimated_cost_usd), 0);
+    ctx.font = '600 15px Arial, sans-serif';
+    ctx.fillText('Total', 24, y);
+    const totalText = '$' + total.toLocaleString();
+    const totalWidth = ctx.measureText(totalText).width;
+    ctx.fillText(totalText, width - 24 - totalWidth, y);
+
+    if(costNotesText){
+      y += 30;
+      ctx.font = '11px Arial, sans-serif';
+      ctx.fillStyle = '#1c2b3a88';
+      wrapText(ctx, costNotesText, 24, y, width - 48, 16);
+    }
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = 'diyr-redesign-estimate.png';
+    link.click();
+
+    el('saveStatus').textContent = 'Saved — check your downloads.';
+  }catch(err){
+    el('saveStatus').textContent = 'Could not save: ' + err.message;
+  }
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = text.split(' ');
+  let line = '';
+  for(let n = 0; n < words.length; n++){
+    const testLine = line + words[n] + ' ';
+    if(ctx.measureText(testLine).width > maxWidth && n > 0){
+      ctx.fillText(line, x, y);
+      line = words[n] + ' ';
+      y += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, y);
+}
+
+el('editInput').addEventListener('keydown', e => { if(e.key === 'Enter') sendEdit(); });
+
+go(0);
+</script>
+</body>
+</html>
